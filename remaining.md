@@ -10,7 +10,7 @@ All text, prices, links and lists live in **`lib/site.js`**.
   1. Open your Facebook Page → **About** → **Page transparency** → copy the **Page ID** (a long number).
   2. Paste it into `messengerId: ""` in `lib/site.js`.
   - If someone doesn't have the app, it falls back to m.me automatically.
-- [ ] **Domain.** When you have it (e.g. pixlo.agency), add `metadataBase: new URL("https://pixlo.agency")` to `metadata` in `app/layout.js`, so WhatsApp/Facebook link previews show the image.
+- [x] **Domain.** Set in `url` in `lib/site.js` (https://pixloooo.vercel.app). Change it there if you move to a custom domain; canonical, sitemap, robots and link previews all follow.
 
 ## Can the form send to my WhatsApp too? (your question)
 

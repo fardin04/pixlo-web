@@ -14,7 +14,7 @@ const icons = {
   bank: "M12 2 2 7v2h20V7zM4 11v7h3v-7zm6.5 0v7h3v-7zM17 11v7h3v-7zM2 20v2h20v-2z",
 };
 // Official logos in public/payments/; anything not listed shows a bank icon + name.
-const payLogos = { bKash: "/payments/bkash.svg", Nagad: "/payments/nagad.png", Rocket: "/payments/rocket.png" };
+const payLogos = { bKash: "/payments/bkash.svg", Nagad: "/payments/nagad.webp", Rocket: "/payments/rocket.webp" };
 
 export default function Footer() {
   const socials = [
@@ -64,16 +64,16 @@ export default function Footer() {
         <div>
           <p className="footer-h">Explore</p>
           <ul className="footer-nav">
-            <li><a href="#about">About</a></li>
-            <li><a href="#services">Services</a></li>
-            <li><a href="#work">Work</a></li>
-            <li><a href="#contact">Contact</a></li>
+            <li><a href="/#about">About</a></li>
+            <li><a href="/#services">Services</a></li>
+            <li><a href="/#work">Work</a></li>
+            <li><a href="/#contact">Contact</a></li>
           </ul>
         </div>
         <div>
           <p className="footer-h">Services</p>
           <ul className="footer-nav">
-            {services.map((s) => <li key={s.id}><a href="#services">{s.title}</a></li>)}
+            {services.map((s) => <li key={s.id}><a href="/#services">{s.title}</a></li>)}
           </ul>
         </div>
         <div className="footer-side">
@@ -81,7 +81,7 @@ export default function Footer() {
           <ul className="pay">
             {site.payments.map((p) => (
               <li key={p} title={p}>
-                {payLogos[p] ? <img src={payLogos[p]} alt={p} loading="lazy" /> : <><Icon d={icons.bank} size={22} /><span>{p}</span></>}
+                {payLogos[p] ? <img src={payLogos[p]} alt={`${p} logo`} loading="lazy" decoding="async" /> : <><Icon d={icons.bank} size={22} /><span>{p}</span></>}
               </li>
             ))}
           </ul>
@@ -94,7 +94,8 @@ export default function Footer() {
       <div className="wrap footer-bottom">
         <span>© {new Date().getFullYear()} Pixlo. All rights reserved.</span>
         <span>Made with care in Bangladesh</span>
-        <a href="#top">Back to top ↑</a>
+        <a href="/privacy-policy/">Privacy Policy</a>
+        <a href="/#top">Back to top ↑</a>
       </div>
 
       {/* sticky quick-message button, visible on every scroll position */}

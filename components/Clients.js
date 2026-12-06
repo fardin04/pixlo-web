@@ -3,9 +3,9 @@ import { clients } from "@/lib/site";
 const words = ["Trusted by local brands", "Boutiques", "Jewellers", "Apparel", "Art & gifts", "Kids' shops"];
 
 function Logo({ c }) {
-  const img = <img src={c.logo} alt="" loading="lazy" />;
+  const img = <img src={c.logo} alt={`${c.name} logo`} width="320" height="320" loading="lazy" decoding="async" />;
   return (
-    <span className="cx-logo" data-name={c.name}>
+    <span className="cx-logo skel" data-name={c.name}>
       {c.url ? <a href={c.url} target="_blank" rel="noopener" tabIndex={-1}>{img}</a> : img}
     </span>
   );

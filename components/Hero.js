@@ -3,7 +3,10 @@ import dynamic from "next/dynamic";
 import { site, waLink } from "@/lib/site";
 
 // WebGL only runs in the browser.
-const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
+const HeroScene = dynamic(() => import("./HeroScene"), {
+  ssr: false,
+  loading: () => <div className="hero-canvas skel" aria-hidden="true" />,
+});
 
 const words = ["Page,", "post,", "reel,", "website."];
 
@@ -31,13 +34,13 @@ export default function Hero() {
           <a className="btn btn-terra" href={waLink("Assalamu alaikum! I want to get my business online with Pixlo.")} target="_blank" rel="noopener">
             Start on WhatsApp
           </a>
-          <a className="btn btn-ghost" href="#services">
+          <a className="btn btn-ghost" href="/#services">
             See services
           </a>
         </div>
       </div>
       <HeroScene />
-      <a href="#about" className="scroll-cue" aria-label="Scroll to about">
+      <a href="/#about" className="scroll-cue" aria-label="Scroll to about">
         <span />
       </a>
       <span className="sr-only">{site.tagline}</span>

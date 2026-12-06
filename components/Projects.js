@@ -23,8 +23,8 @@ export default function Projects() {
                 style={{ "--d": `${(i % 3) * 90}ms` }}
                 {...(p.url ? { href: p.url, target: "_blank", rel: "noopener" } : {})}
               >
-                <div className="proj-img">
-                  {p.thumb ? <img src={p.thumb} alt={p.title} loading="lazy" /> : <span className="proj-ph">Coming soon</span>}
+                <div className="proj-img skel">
+                  {p.thumb ? <img src={p.thumb} alt={`${p.title}: ${p.category} poster by Pixlo`} width="1080" height="1350" loading="lazy" decoding="async" /> : <span className="proj-ph">Coming soon</span>}
                   <span className="proj-no">{String(i + 1).padStart(2, "0")}</span>
                   {p.url && <span className="proj-go">View project ↗</span>}
                 </div>
