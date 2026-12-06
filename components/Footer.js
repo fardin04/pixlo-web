@@ -11,7 +11,10 @@ const icons = {
   wa: "M12 2a10 10 0 0 0-8.6 15l-1.4 5 5.1-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z",
   ms: "M12 2C6.4 2 2 6.1 2 11.7c0 2.9 1.2 5.5 3.2 7.3v3.5l3-1.7c1.2.3 2.5.5 3.8.5 5.6 0 10-4.1 10-9.6S17.6 2 12 2zm1 12.9-2.5-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7z",
   mail: "M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7zm14 2.9-7 4.5-7-4.5V17h14z",
+  bank: "M12 2 2 7v2h20V7zM4 11v7h3v-7zm6.5 0v7h3v-7zM17 11v7h3v-7zM2 20v2h20v-2z",
 };
+// Official logos in public/payments/; anything not listed shows a bank icon + name.
+const payLogos = { bKash: "/payments/bkash.svg", Nagad: "/payments/nagad.png", Rocket: "/payments/rocket.png" };
 
 export default function Footer() {
   const socials = [
@@ -23,6 +26,7 @@ export default function Footer() {
   ];
   return (
     <footer className="footer">
+      <span className="footer-bg" aria-hidden="true">pixlo</span>
       <div className="wrap footer-cta">
         <div>
           <p className="eyebrow"><span className="dot" /> Let's talk</p>
@@ -75,7 +79,11 @@ export default function Footer() {
         <div className="footer-side">
           <p className="footer-h">We accept</p>
           <ul className="pay">
-            {site.payments.map((p) => <li key={p}>{p}</li>)}
+            {site.payments.map((p) => (
+              <li key={p} title={p}>
+                {payLogos[p] ? <img src={payLogos[p]} alt={p} loading="lazy" /> : <><Icon d={icons.bank} size={22} /><span>{p}</span></>}
+              </li>
+            ))}
           </ul>
           <p className="footer-h">Response</p>
           <p className="live"><i /> Online · replies {site.reply}</p>
