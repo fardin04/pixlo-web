@@ -26,6 +26,8 @@ export const metadata = {
   },
   twitter: { card: "summary_large_image", title: "Pixlo | Your business, online-ready", description, images: ["/og.png"] },
   robots: { index: true, follow: true },
+  // Google Search Console ownership (meta tag method)
+  verification: { google: "We7n_LeJYsbpCsbht1qXfen43CAa4O0G3OOWstTzSy8" },
 };
 
 export const viewport = { themeColor: "#f7f1e8", width: "device-width", initialScale: 1 };
