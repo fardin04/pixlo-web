@@ -1,6 +1,6 @@
 # Pixlo website — remaining before deploy
 
-All text, prices, links and lists live in **`lib/site.js`**.
+Services, packages and the rate card are edited in the **admin** (URL in `src/lib/routes.ts`). Other text, links and lists still live in **`src/lib/site.ts`**.
 
 ## Before deploy
 
@@ -8,9 +8,9 @@ All text, prices, links and lists live in **`lib/site.js`**.
 - [ ] **Turn on Gmail notifications** for support.pixlo.agency@gmail.com on your phone, so form messages ping you right away (this is the free way to get them "instantly").
 - [ ] **Messenger app link (optional, 2 minutes).** Right now the Messenger buttons use `m.me/pixlostudio`. On a computer that always opens messenger.com in the browser (there is no desktop app link). To make phones open the **Messenger app** directly:
   1. Open your Facebook Page → **About** → **Page transparency** → copy the **Page ID** (a long number).
-  2. Paste it into `messengerId: ""` in `lib/site.js`.
+  2. Paste it into `messengerId: ""` in `src/lib/site.ts`.
   - If someone doesn't have the app, it falls back to m.me automatically.
-- [x] **Domain.** Set in `url` in `lib/site.js` (https://pixloooo.vercel.app). Change it there if you move to a custom domain; canonical, sitemap, robots and link previews all follow.
+- [x] **Domain.** Set in `url` in `src/lib/site.ts` (https://pixloooo.vercel.app). Change it there if you move to a custom domain; canonical, sitemap, robots and link previews all follow.
 
 ## Can the form send to my WhatsApp too? (your question)
 
@@ -27,13 +27,45 @@ All text, prices, links and lists live in **`lib/site.js`**.
 ## Later
 
 - [ ] Redesign "My projects" with your real work: see `projectsection.md`.
-- [ ] Client logo links: in `clients` in `lib/site.js`, set `url` to each brand's Facebook page.
+- [ ] Client logo links: in `clients` in `src/lib/site.ts`, set `url` to each brand's Facebook page.
 - [ ] Testimonials, once clients give them.
 
-## Deploy
+## Deploy (Vercel)
 
-```bash
-npm run build      # writes the static site to /out
-```
+The site now has a database and an admin, so it runs on Vercel as a normal Next.js app (no more `out/` folder).
 
-Upload the `out/` folder to Netlify, Cloudflare Pages or Vercel (free). Drag-and-drop on Netlify works.
+1. Vercel → Project → Settings → Environment Variables: add `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `NEXT_PUBLIC_CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (copy them from `.env.local`).
+2. Push to GitHub; Vercel builds it. `vercel.json` runs it in Singapore, next to the Neon database.
+3. Prices, packages and rate-card text: edit them in the admin. Pages refresh as soon as you save.
+4. New empty database? Run `npm run db:setup` once (creates the tables and the starting content).
+
+
+
+SEO and Marketing TODO:
+1. Actual case studies: Your portfolio currently presents several items as concepts. Add real client projects, with permission, including what you delivered and the outcome.
+2. Testimonials: Collect genuine customer reviews with names or business names and permission to publish.
+3. Business identity: Keep the business name, description, email, WhatsApp and social links consistent everywhere. Your website says Pixlo, Facebook says Pixlo Studio, and Instagram uses Pixlo BD.
+4. SEO content: Your website needs dedicated, indexable service pages instead of relying primarily on one long homepage.
+5. Contact information: Make your business contact details and service coverage easy to find.
+6. Trust: Explain who operates Pixlo, how projects are handled, what clients receive, and how revisions work.
+
+B. Create service-specific landing pages
+Instead of depending on one homepage, create pages targeting actual customer searches.
+
+For example:
+Page	Target keyword
+Facebook Page Setup	Facebook page setup service Bangladesh
+Social Media Post Design	Social media post design Bangladesh
+Social Media Management	Social media management for small business
+Meta Ads Management	Facebook ads management Bangladesh
+Website Development	Affordable website development Bangladesh
+Reels Editing	Reels editing service Bangladesh
+
+Each page should contain:
+- A clear service description.
+- Pricing or starting price.
+- Who needs the service.
+- Examples of your work.
+- FAQs.
+- A WhatsApp contact link.
+Don't create empty pages just to target keywords. Each should provide useful information.
