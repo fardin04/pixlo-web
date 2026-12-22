@@ -1,4 +1,4 @@
-import Logo from "./Logo";
+import Logo from "@/components/ui/Logo";
 import { waLink } from "@/lib/site";
 
 export default function Nav() {

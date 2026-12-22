@@ -1,16 +1,20 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
+import type { Group, Mesh } from "three";
 
-const clay = (color, extra = {}) => (
+const clay = (color: string, extra: Record<string, number> = {}) => (
   <meshPhysicalMaterial color={color} roughness={0.5} clearcoat={0.5} clearcoatRoughness={0.35} {...extra} />
 );
 
 // The brand "pixel": a clay cube in the poster colours with the terracotta logo dot orbiting it.
-function Pixel({ prog }) {
-  const g = useRef();
-  const dot = useRef();
+// coloured "tiles" on two faces, like the post grid in the hero phone
+const tiles: [string, [number, number, number]][] = [["#C65D3B", [0, 0, 0.5]], ["#7C9A82", [0.5, 0, 0]]];
+
+function Pixel({ prog }: { prog: RefObject<number> }) {
+  const g = useRef<Group>(null!);
+  const dot = useRef<Mesh>(null!);
   useFrame((s) => {
     const t = s.clock.elapsedTime;
     g.current.rotation.x = prog.current * Math.PI * 4 + t * 0.25;
@@ -23,8 +27,7 @@ function Pixel({ prog }) {
         <RoundedBox args={[1, 1, 1]} radius={0.2} smoothness={5}>
           {clay("#E3B778")}
         </RoundedBox>
-        {/* coloured "tiles" on two faces, like the post grid in the hero phone */}
-        {[["#C65D3B", [0, 0, 0.5]], ["#7C9A82", [0.5, 0, 0]]].map(([c, p], i) => (
+        {tiles.map(([c, p], i) => (
           <mesh key={i} position={p} rotation={[0, i ? Math.PI / 2 : 0, 0]}>
             <boxGeometry args={[0.6, 0.6, 0.04]} />
             {clay(c)}
@@ -41,14 +44,14 @@ function Pixel({ prog }) {
 
 // Travels with the scroll from the hero down to the footer, weaving between the page edges.
 export default function ScrollBuddy() {
-  const box = useRef();
+  const box = useRef<HTMLDivElement>(null);
   const prog = useRef(0);
   const [on, setOn] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setOn(true);
-    let raf;
+    let raf = 0;
     const cur = { x: 1, y: 0.5 };
     const loop = () => {
       const max = document.documentElement.scrollHeight - innerHeight;

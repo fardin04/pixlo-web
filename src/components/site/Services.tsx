@@ -1,28 +1,12 @@
 "use client";
 import { useState } from "react";
-import { site, services, packages, steps, waLink } from "@/lib/site";
-
-// Cards lean toward the pointer (desktop only; touch has no hover).
-const tilt = (e) => {
-  if (e.pointerType !== "mouse") return;
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - 0.5) * -10}deg`);
-  e.currentTarget.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 12}deg`);
-};
-const untilt = (e) => (e.currentTarget.style.removeProperty("--rx"), e.currentTarget.style.removeProperty("--ry"));
-
-// Rotating round stamp for the popular package.
-const Stamp = () => (
-  <svg className="pk-stamp" viewBox="0 0 100 100" aria-hidden="true">
-    <defs><path id="stamp-c" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0" /></defs>
-    <circle cx="50" cy="50" r="49" />
-    <text><textPath href="#stamp-c">MOST POPULAR ✦ BEST VALUE ✦</textPath></text>
-    <text x="50" y="58" textAnchor="middle" className="pk-stamp-c">★</text>
-  </svg>
-);
+import { site, steps, waLink } from "@/lib/site";
+import { priceLabel } from "@/lib/money";
+import PackageCards from "./PackageCards";
+import type { Package, Service } from "@/lib/types";
 
 // Small CSS-drawn mockups, one per service.
-function Mock({ id }) {
+function Mock({ id }: { id: string }) {
   if (id === "page")
     return (
       <div className="mk mk-page">
@@ -75,21 +59,24 @@ function Mock({ id }) {
   );
 }
 
-function Detail({ s }) {
+function Detail({ s }: { s: Service }) {
   return (
     <div className="svc-detail" key={s.id}>
-      <Mock id={s.id} />
+      <Mock id={s.mock} />
       <div className="svc-info">
         <p className="bn">{s.bn}</p>
         <p>{s.blurb}</p>
         <ul className="receipt">
-          {s.items.map((it) => (
-            <li key={it.name}>
-              <span>{it.name}</span>
-              <span className="dots" />
-              <b>{it.price ? `from ${it.price}` : "Message for price"}</b>
-            </li>
-          ))}
+          {s.items.map((it) => {
+            const price = priceLabel(it.price, it.unit, { pub: true, hide: it.hide });
+            return (
+              <li key={it.name}>
+                <span>{it.name}</span>
+                <span className="dots" />
+                <b>{price ? `from ${price}` : "Message for price"}</b>
+              </li>
+            );
+          })}
         </ul>
         <div className="chips">{s.includes.map((x) => <span key={x}>{x}</span>)}</div>
         <div className="svc-meta">
@@ -105,7 +92,7 @@ function Detail({ s }) {
   );
 }
 
-export default function Services() {
+export default function Services({ services, packages }: { services: Service[]; packages: Package[] }) {
   const [active, setActive] = useState(0);
   const cur = services[active];
 
@@ -128,7 +115,7 @@ export default function Services() {
                   onClick={() => setActive(i)}
                   onMouseEnter={() => window.matchMedia("(hover: hover)").matches && setActive(i)}
                 >
-                  <span className="switch-no">{s.no}</span>
+                  <span className="switch-no">{String(i + 1).padStart(2, "0")}</span>
                   <span className="switch-title">{s.title}</span>
                   <span className="switch-arrow">→</span>
                 </button>
@@ -138,7 +125,7 @@ export default function Services() {
             ))}
           </div>
           <div className="switch-stage" id="svc-stage" role="tabpanel">
-            <Detail s={cur} />
+            {cur && <Detail s={cur} />}
           </div>
         </div>
 
@@ -146,35 +133,7 @@ export default function Services() {
           <h3 className="h3">Packages that <em>save</em> you money</h3>
           <p>Optional. You can always buy any service on its own.</p>
         </div>
-        <div className="pk-grid">
-          {packages.map((p, i) => (
-            <div className="pk" key={p.name} data-reveal style={{ "--d": `${i * 100}ms` }} onPointerMove={tilt} onPointerLeave={untilt}>
-              <div className="pk-card">
-                {i === 1 && <Stamp />}
-                <span className="pk-tag">{p.tag}</span>
-                <span className="pk-name">{p.name}</span>
-                <div className="pk-price">
-                  {p.price ? (
-                    <>
-                      <b>{p.price}</b>
-                      <small>{p.per}</small>
-                      {p.worth && <s>worth {p.worth}</s>}
-                    </>
-                  ) : (
-                    <>
-                      <b className="ask">Message for price</b>
-                      <small>Custom quote within {site.quote}</small>
-                    </>
-                  )}
-                </div>
-                <ul className="pk-list">{p.items.map((x) => <li key={x}>{x}</li>)}</ul>
-                <a className="pk-cta" href={waLink(`Hi Pixlo! I'm interested in the ${p.name} package.`)} target="_blank" rel="noopener">
-                  {p.price ? "Get this package" : "Ask for a price"} <span>→</span>
-                </a>
-              </div>
-            </div>
-          ))}
-        </div>
+        <PackageCards packages={packages} />
 
         <div className="steps-wrap" data-reveal>
           <h3 className="h3">How it <em>works</em></h3>
