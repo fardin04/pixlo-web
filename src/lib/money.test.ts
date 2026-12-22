@@ -1,7 +1,21 @@
-// Run: node --test lib/invoice.test.mjs
+// Run: npm test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { totals, tk } from "./invoice.js";
+import { totals, tk, priceLabel, saving } from "./money.ts";
+
+test("price labels", () => {
+  assert.equal(priceLabel(200, "/ post"), "৳200 / post");
+  assert.equal(priceLabel(null), null);
+  assert.equal(priceLabel("", "/ post"), null);
+  assert.equal(priceLabel(4000, "/ month", { pub: true, hide: true }), null); // rate card only
+  assert.equal(priceLabel(4000, "/ month", { hide: true }), "৳4,000 / month");
+});
+
+test("savings", () => {
+  assert.deepEqual(saving(2800, 3200), { amount: 400, pct: 13 });
+  assert.equal(saving(3200, 3200), null);
+  assert.equal(saving(null, 3200), null);
+});
 
 test("example from the brief", () => {
   const items = [{ price: 3000 }, { price: 7000 }, { price: "10000" }];
