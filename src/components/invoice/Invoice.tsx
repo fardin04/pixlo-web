@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Logo from "@/components/Logo";
+import { useEffect, useState, type InputHTMLAttributes } from "react";
+import Logo from "@/components/ui/Logo";
 import { site } from "@/lib/site";
-import { totals, tk } from "@/lib/invoice";
+import { totals, tk } from "@/lib/money";
 
 // Input on screen, plain text in the PDF (inputs clip long text and show placeholders when printed).
-function F({ value, set, shown = value, className = "", ...p }) {
+type FProps = Omit<InputHTMLAttributes<HTMLInputElement>, "value"> & { value: string; set: (v: string) => void; shown?: string };
+
+function F({ value, set, shown = value, className = "", ...p }: FProps) {
   return (
     <>
       <input className={`inv-in no-print ${className}`} value={value} onChange={(e) => set(e.target.value)} {...p} />
@@ -15,8 +17,9 @@ function F({ value, set, shown = value, className = "", ...p }) {
   );
 }
 
-const blank = () => ({ id: Math.random(), title: "", price: "" });
-const fmtDate = (d) => (d ? new Date(`${d}T00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "");
+type Item = { id: number; title: string; price: string };
+const blank = (): Item => ({ id: Math.random(), title: "", price: "" });
+const fmtDate = (d: string) => (d ? new Date(`${d}T00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "");
 
 export default function Invoice() {
   const [client, setClient] = useState("");
@@ -35,7 +38,7 @@ export default function Invoice() {
   }, []);
 
   const t = totals(items, discount, advance);
-  const edit = (id, k, v) => setItems(items.map((i) => (i.id === id ? { ...i, [k]: v } : i)));
+  const edit = (id: number, k: "title" | "price", v: string) => setItems(items.map((i) => (i.id === id ? { ...i, [k]: v } : i)));
   const rows = items.filter((i) => i.title || Number(i.price));
 
   return (
