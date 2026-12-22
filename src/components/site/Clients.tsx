@@ -2,7 +2,7 @@ import { clients } from "@/lib/site";
 
 const words = ["Trusted by local brands", "Boutiques", "Jewellers", "Apparel", "Art & gifts", "Kids' shops"];
 
-function Logo({ c }) {
+function Logo({ c }: { c: (typeof clients)[number] }) {
   const img = <img src={c.logo} alt={`${c.name} logo`} width="320" height="320" loading="lazy" decoding="async" />;
   return (
     <span className="cx-logo skel" data-name={c.name}>

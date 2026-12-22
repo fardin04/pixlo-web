@@ -1,8 +1,11 @@
 "use client";
-import { useRef, useState } from "react";
-import { site, services, waLink } from "@/lib/site";
+import { useRef, useState, type FormEvent } from "react";
+import { site, waLink } from "@/lib/site";
+import type { Service } from "@/lib/types";
 
-const toText = (d) =>
+type Enquiry = Record<string, string>;
+
+const toText = (d: Enquiry) =>
   [
     "Assalamu alaikum! New enquiry from the Pixlo website:",
     `Name: ${d.name}`,
@@ -14,15 +17,15 @@ const toText = (d) =>
     .filter(Boolean)
     .join("\n");
 
-export default function Contact() {
-  const form = useRef();
-  const [status, setStatus] = useState({ type: "", msg: "" });
-  const [sent, setSent] = useState(null); // the enquiry, once it reached our inbox
+export default function Contact({ services }: { services: Service[] }) {
+  const form = useRef<HTMLFormElement>(null);
+  const [status, setStatus] = useState<{ type: string; msg: string; wa?: string }>({ type: "", msg: "" });
+  const [sent, setSent] = useState<Enquiry | null>(null); // the enquiry, once it reached our inbox
 
-  const send = async (e) => {
+  const send = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!form.current.reportValidity()) return;
-    const d = Object.fromEntries(new FormData(form.current));
+    if (!form.current!.reportValidity()) return;
+    const d = Object.fromEntries(new FormData(form.current!)) as Enquiry;
     if (d.botcheck) return; // honeypot: bots fill hidden fields
     setStatus({ type: "wait", msg: "Sending…" });
     try {

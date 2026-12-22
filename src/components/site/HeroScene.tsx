@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, RoundedBox, ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
@@ -13,13 +13,15 @@ const C = {
   paper: "#EFE6D8",
 };
 
-const clay = (color, extra = {}) => (
+type V3 = [number, number, number];
+
+const clay = (color: string, extra: Record<string, number> = {}) => (
   <meshPhysicalMaterial color={color} roughness={0.55} clearcoat={0.35} clearcoatRoughness={0.4} {...extra} />
 );
 
 // Scroll spreads objects outward from their base position; hover grows them a little.
-function Piece({ base, spread = 1, children, speed = 1.4, rot = [0, 0, 0] }) {
-  const ref = useRef();
+function Piece({ base, spread = 1, children, speed = 1.4, rot = [0, 0, 0] }: { base: V3; spread?: number; children: ReactNode; speed?: number; rot?: V3 }) {
+  const ref = useRef<THREE.Group>(null!);
   const [hover, setHover] = useState(false);
   const v = useRef(new THREE.Vector3());
   useFrame(() => {
@@ -115,7 +117,7 @@ function PlayButton() {
 }
 
 function AdsChart() {
-  const bars = [
+  const bars: [number, string][] = [
     [0.4, C.sand],
     [0.7, C.sage],
     [1.05, C.terra],
@@ -154,8 +156,8 @@ function Bubble() {
   );
 }
 
-function Rig({ children, still }) {
-  const ref = useRef();
+function Rig({ children, still }: { children: ReactNode; still: boolean }) {
+  const ref = useRef<THREE.Group>(null!);
   useFrame((state, dt) => {
     const g = ref.current;
     const idle = still ? 0 : state.clock.elapsedTime * 0.08;
@@ -166,7 +168,7 @@ function Rig({ children, still }) {
 }
 
 export default function HeroScene() {
-  const wrap = useRef();
+  const wrap = useRef<HTMLDivElement>(null!);
   const [visible, setVisible] = useState(true);
   const [still, setStill] = useState(false);
 
