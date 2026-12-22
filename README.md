@@ -52,7 +52,19 @@ This repository is Pixlo's agency website. It is a single-page site that introdu
 - **Clients**: logos of businesses we've worked with.
 - **Contact**: a contact form plus WhatsApp, Messenger, email and social links.
 
-The site is bilingual in spirit: English, with Bangla lines throughout for our local audience. It's built with Next.js and React, with React Three Fiber for the 3D hero, and is exported as a static site.
+The site is bilingual in spirit: English, with Bangla lines throughout for our local audience. It's built with Next.js and React, with React Three Fiber for the 3D hero, written in TypeScript, and runs on Vercel with a Neon Postgres database and Cloudinary for media. Services, packages and the rate card are edited in a private admin dashboard.
+
+### Code layout
+
+```
+src/
+  app/(site)/        public pages: home, privacy policy
+  app/(private)/     unlisted pages: invoice maker, rate card
+  app/s/s2/sadmin/   admin dashboard (login, services, packages, rate card)
+  components/        site/, admin/, invoice/, ui/
+  lib/               db, auth, money maths, site settings, types
+scripts/setup-db.ts  creates the database tables (npm run db:setup)
+```
 
 ## Find us
 

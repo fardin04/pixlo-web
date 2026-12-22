@@ -1,3 +1,7 @@
 node_modules
 .next
 out
+.env*
+All-clients-works
+next-env.d.ts
+*.tsbuildinfo
