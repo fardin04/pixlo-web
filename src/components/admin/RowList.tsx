@@ -3,8 +3,8 @@ import { ConfirmButton } from "./AdminForm";
 
 type Row = { id: number; visible: boolean; title?: string; name?: string };
 
-// Sortable list of services or packages. `sub` gives the small line under each title.
-export default function RowList<T extends Row>({ table, rows, base, sub }: { table: "services" | "packages"; rows: T[]; base: string; sub: (r: T) => string }) {
+// Sortable list of services, packages or works. `sub` gives the small line under each title.
+export default function RowList<T extends Row>({ table, rows, base, sub }: { table: "services" | "packages" | "projects"; rows: T[]; base: string; sub: (r: T) => string }) {
   if (!rows.length) return <p className="adm-hint">Nothing here yet.</p>;
   return (
     <ul className="adm-rows">
