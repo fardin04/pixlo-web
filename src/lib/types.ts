@@ -59,5 +59,39 @@ export type RateCard = Partial<{
   revision_note: string;
 }>;
 
+export type Project = {
+  id: number;
+  slug: string;
+  type: Mock;
+  client: string;
+  title: string;
+  summary: string;
+  body: string;
+  features: string[];
+  stats: [string, string][];
+  period: string;
+  cover: string;
+  images: string[];
+  video: string;
+  url: string;
+  featured: boolean;
+  sort: number;
+  visible: boolean;
+};
+
+export type InvoiceItem = { title: string; price: number | null; sale: number | null };
+
+export type Invoice = {
+  id: number;
+  no: string;
+  client: string;
+  phone: string;
+  date: string; // YYYY-MM-DD
+  items: InvoiceItem[];
+  discount: number;
+  paid: number;
+  note: string;
+};
+
 // What an admin server action hands back to its form.
 export type FormState = { error?: string; ok?: string } | null;

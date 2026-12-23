@@ -37,6 +37,40 @@ await sql`create table if not exists packages (
   visible boolean not null default true
 )`;
 
+await sql`create table if not exists projects (
+  id serial primary key,
+  slug text unique not null,
+  type text not null default 'content',   -- web | reels | ads | page | content (same keys as services.mock)
+  client text not null default '',
+  title text not null,
+  summary text not null default '',       -- one line on the card: what we did
+  body text not null default '',          -- project page text; blank line = new paragraph
+  features jsonb not null default '[]',   -- "What we did" bullets
+  stats jsonb not null default '[]',      -- [["316", "conversations"], ...]: real numbers only
+  period text not null default '',        -- e.g. "Dec 2026"
+  cover text not null default '',         -- main image (websites: a tall full-page screenshot)
+  images jsonb not null default '[]',     -- more image URLs
+  video text not null default '',         -- reel (mp4)
+  url text not null default '',           -- live site / post
+  featured boolean not null default false,
+  sort int not null default 0,
+  visible boolean not null default true
+)`;
+
+await sql`create table if not exists invoices (
+  id serial primary key,
+  no text not null default '',
+  client text not null default '',
+  phone text not null default '',
+  date date not null default current_date,
+  items jsonb not null default '[]',      -- [{ title, price, sale }]: price = real price, sale = discount price or null
+  discount int not null default 0,        -- extra discount on the whole invoice
+  paid int not null default 0,            -- received so far; status (paid / partly / unpaid) follows from it
+  note text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+)`;
+
 await sql`create table if not exists settings (key text primary key, value jsonb not null)`;
 await sql`create table if not exists login_fails (ip text not null, at timestamptz not null default now())`;
 
