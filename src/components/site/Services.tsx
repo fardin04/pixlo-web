@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
-import { site, steps, waLink } from "@/lib/site";
+import { waLink } from "@/lib/site";
 import { priceLabel } from "@/lib/money";
 import PackageCards from "./PackageCards";
+import Steps from "./Steps";
 import type { Package, Service } from "@/lib/types";
 
 // Small CSS-drawn mockups, one per service.
-function Mock({ id }: { id: string }) {
+export function Mock({ id }: { id: string }) {
   if (id === "page")
     return (
       <div className="mk mk-page">
@@ -59,7 +60,7 @@ function Mock({ id }: { id: string }) {
   );
 }
 
-function Detail({ s }: { s: Service }) {
+export function Detail({ s, more = true }: { s: Service; more?: boolean }) {
   return (
     <div className="svc-detail" key={s.id}>
       <Mock id={s.mock} />
@@ -84,9 +85,12 @@ function Detail({ s }: { s: Service }) {
           <span><small>Revisions</small>{s.revisions}</span>
         </div>
         {s.note && <p className="note">{s.note}</p>}
-        <a className="btn btn-dark btn-sm" href={waLink(`Hi Pixlo! I'm interested in: ${s.title}`)} target="_blank" rel="noopener">
-          Ask about this →
-        </a>
+        <div className="svc-cta">
+          <a className="btn btn-dark btn-sm" href={waLink(`Hi Pixlo! I'm interested in: ${s.title}`)} target="_blank" rel="noopener">
+            Ask about this →
+          </a>
+          {more && <a className="btn btn-ghost btn-sm" href={`/services/${s.slug}/`}>Full details & work</a>}
+        </div>
       </div>
     </div>
   );
@@ -102,6 +106,7 @@ export default function Services({ services, packages }: { services: Service[]; 
         <div className="sec-head" data-reveal>
           <p className="eyebrow"><span className="dot" /> Services</p>
           <h2 className="h2">Everything your business needs to <em>show up</em> online.</h2>
+          <a className="sec-link" href="/services/">All services →</a>
         </div>
 
         <div className="switch">
@@ -135,21 +140,7 @@ export default function Services({ services, packages }: { services: Service[]; 
         </div>
         <PackageCards packages={packages} />
 
-        <div className="steps-wrap" data-reveal>
-          <h3 className="h3">How it <em>works</em></h3>
-          <ol className="steps">
-            {steps.map((s, i) => (
-              <li key={s.t} style={{ "--d": `${i * 120}ms` }}>
-                <span className="step-n">{i + 1}</span>
-                <b>{s.t}</b>
-                <p>{s.d}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="fine">
-            {site.advance} advance to start, the rest before final delivery. Pay by {site.payments.join(", ")}.
-          </p>
-        </div>
+        <Steps />
       </div>
     </section>
   );

@@ -7,7 +7,8 @@ const facts = [
 
 const marquee = ["Page setup", "Post design", "Captions", "Content plans", "Reels", "Meta Ads", "Websites"];
 
-export default function About() {
+export default function About({ h1 = false }: { h1?: boolean }) {
+  const H = h1 ? "h1" : "h2";
   return (
     <section id="about" className="about">
       <div className="ticker" aria-hidden="true">
@@ -23,9 +24,9 @@ export default function About() {
       <div className="wrap about-grid">
         <div data-reveal>
           <p className="eyebrow"><span className="dot" /> About Pixlo</p>
-          <h2 className="h2">
+          <H className="h2">
             A small studio that helps local shops look as good online as they do <em>in person</em>.
-          </h2>
+          </H>
         </div>
         <div className="about-body" data-reveal>
           <p>

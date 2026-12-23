@@ -17,7 +17,8 @@ const toText = (d: Enquiry) =>
     .filter(Boolean)
     .join("\n");
 
-export default function Contact({ services }: { services: Service[] }) {
+export default function Contact({ services, h1 = false }: { services: Service[]; h1?: boolean }) {
+  const H = h1 ? "h1" : "h2";
   const form = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<{ type: string; msg: string; wa?: string }>({ type: "", msg: "" });
   const [sent, setSent] = useState<Enquiry | null>(null); // the enquiry, once it reached our inbox
@@ -54,7 +55,7 @@ export default function Contact({ services }: { services: Service[] }) {
       <div className="wrap contact-grid">
         <div className="contact-intro" data-reveal>
           <p className="eyebrow"><span className="dot" /> Contact</p>
-          <h2 className="h2">Tell us about your business.</h2>
+          <H className="h2">Tell us about your business.</H>
           <p className="bn">আপনার requirement জানান — কয়েক মিনিটেই reply, ১৭ ঘণ্টার মধ্যে quote।</p>
           <ol className="next-steps">
             <li><b>You hit send</b><span>Your message lands straight in our inbox.</span></li>

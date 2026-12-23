@@ -1,41 +1,23 @@
-import { projects } from "@/lib/site";
+import { WorkGrid, WorkTabs } from "./WorkCard";
+import type { Project } from "@/lib/types";
 
-export default function Projects() {
+// Homepage teaser: featured work first, six at most, the rest on /work/.
+export default function Projects({ projects }: { projects: Project[] }) {
+  if (!projects.length) return null;
+  const top = [...projects].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 6);
   return (
     <section id="work" className="projects">
       <div className="wrap">
         <div className="sec-head sec-head-row" data-reveal>
           <div>
-            <p className="eyebrow"><span className="dot" /> My projects</p>
+            <p className="eyebrow"><span className="dot" /> Our work</p>
             <h2 className="h2">Work that <em>works</em> for the business.</h2>
           </div>
-          <p className="sec-side">Posts, reels, pages and websites made for shops that want to look trustworthy at first glance.</p>
+          <p className="sec-side">Websites, reels, ads, page setups and product images, made for real shops in Bangladesh.</p>
         </div>
-
-        <div className="proj-grid">
-          {projects.map((p, i) => {
-            const Tag = p.url ? "a" : "div";
-            return (
-              <Tag
-                key={p.title}
-                className="proj"
-                data-reveal
-                style={{ "--d": `${(i % 3) * 90}ms` }}
-                {...(p.url ? { href: p.url, target: "_blank", rel: "noopener" } : {})}
-              >
-                <div className="proj-img skel">
-                  {p.thumb ? <img src={p.thumb} alt={`${p.title}: ${p.category} poster by Pixlo`} width="1080" height="1350" loading="lazy" decoding="async" /> : <span className="proj-ph">Coming soon</span>}
-                  <span className="proj-no">{String(i + 1).padStart(2, "0")}</span>
-                  {p.url && <span className="proj-go">View project ↗</span>}
-                </div>
-                <div className="proj-meta">
-                  <span>{p.category}</span>
-                  <b>{p.title}{p.url && " ↗"}</b>
-                </div>
-              </Tag>
-            );
-          })}
-        </div>
+        <WorkTabs projects={projects} />
+        <WorkGrid projects={top} />
+        <p className="sec-more"><a className="btn btn-ghost" href="/work/">See all {projects.length} projects →</a></p>
       </div>
     </section>
   );

@@ -1,6 +1,9 @@
 # Pixlo website — remaining before deploy
 
-Services, packages and the rate card are edited in the **admin** (URL in `src/lib/routes.ts`). Other text, links and lists still live in **`src/lib/site.ts`**.
+Works (portfolio), invoices, services, packages and the rate card are edited in the **admin** (URL in `src/lib/routes.ts`). Other text, links and lists still live in **`src/lib/site.ts`**.
+
+- **Works:** Admin → Works. Each work gets its own page (`/work/<kind>/<name>/`) and shows on `/work/`, its kind's page and the matching service page. Upload pictures and reels with the Upload buttons (they go to Cloudinary).
+- **Invoices:** Admin → Invoices. Saved online: open any invoice to edit it, see Paid / Partly paid / Unpaid, and print it as PDF. Each line takes a real price and an optional discount price; the PDF shows the real price crossed out. The old private invoice URL is gone.
 
 ## Before deploy
 
@@ -26,7 +29,9 @@ Services, packages and the rate card are edited in the **admin** (URL in `src/li
 
 ## Later
 
-- [ ] Redesign "My projects" with your real work: see `projectsection.md`.
+- [x] Redesign "My projects" with your real work: 15 projects are in Admin → Works.
+- [ ] Check every client is OK with their work on the site (projectsection.md checklist). Hide any that aren't in Admin → Works.
+- [ ] Add live links for the reels and ESVO's Facebook page (Admin → Works → Live link), if the clients posted them.
 - [ ] Client logo links: in `clients` in `src/lib/site.ts`, set `url` to each brand's Facebook page.
 - [ ] Testimonials, once clients give them.
 
@@ -49,7 +54,7 @@ SEO and Marketing TODO:
 5. Contact information: Make your business contact details and service coverage easy to find.
 6. Trust: Explain who operates Pixlo, how projects are handled, what clients receive, and how revisions work.
 
-B. Create service-specific landing pages
+B. Create service-specific landing pages (done: /services/<name>/ with prices, work examples, FAQs and WhatsApp; still to add: a "who it's for" line per service)
 Instead of depending on one homepage, create pages targeting actual customer searches.
 
 For example:
