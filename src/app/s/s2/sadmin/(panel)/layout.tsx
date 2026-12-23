@@ -7,6 +7,8 @@ export const metadata = { title: "Admin", robots: { index: false, follow: false 
 
 const links = [
   [`${ADMIN}/`, "Dashboard"],
+  [`${ADMIN}/works/`, "Works"],
+  [`${ADMIN}/invoices/`, "Invoices"],
   [`${ADMIN}/services/`, "Services"],
   [`${ADMIN}/packages/`, "Packages"],
   [`${ADMIN}/rate-card/`, "Rate card"],
@@ -16,7 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   await requireAdmin();
   return (
     <div className="adm">
-      <header className="adm-top">
+      <header className="adm-top no-print">
         <a href={`${ADMIN}/`} aria-label="Admin home"><Logo /></a>
         <nav className="adm-nav">{links.map(([href, t]) => <a key={href} href={href}>{t}</a>)}</nav>
         <div className="adm-top-r">

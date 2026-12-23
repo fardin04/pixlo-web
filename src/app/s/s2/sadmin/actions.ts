@@ -7,7 +7,8 @@ import { sql } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { COOKIE, MAX_AGE, createToken } from "@/lib/session";
 import { ADMIN } from "@/lib/routes";
-import type { FormState, ServiceItem } from "@/lib/types";
+import { totals } from "@/lib/money";
+import type { FormState, InvoiceItem, ServiceItem } from "@/lib/types";
 
 /* ---------- login ---------- */
 
@@ -54,7 +55,7 @@ const int = (v: unknown) => {
 const slugify = (s: string) =>
   s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || `item-${Date.now().toString(36)}`;
 
-const TABLES = ["services", "packages"];
+const TABLES = ["services", "packages", "projects", "invoices"];
 const table = (t: string) => {
   if (!TABLES.includes(t)) throw new Error("Unknown table");
   return t;
@@ -180,4 +181,86 @@ export async function saveRateCard(_: FormState, fd: FormData): Promise<FormStat
             on conflict (key) do update set value = excluded.value`;
   refresh();
   return { ok: "Saved. The rate card is updated." };
+}
+
+/* ---------- works (projects) ---------- */
+
+const TYPES = ["web", "reels", "ads", "page", "content"];
+// Only http(s) links and site paths: these end up in href/src, so no "javascript:" or other schemes.
+const link = (v: string) => (/^(https?:\/\/|\/(?!\/))[^\s"'<>]*$/.test(v) ? v : "");
+const links = (fd: FormData, k: string) => lines(fd, k).map(link).filter(Boolean);
+
+export async function saveProject(_: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const id = int(fd.get("id"));
+  const title = str(fd, "title");
+  if (!title) return { error: "Title is required." };
+  const bad = ["url", "cover", "video"].find((k) => str(fd, k) && !link(lines(fd, k)[0] ?? ""));
+  if (bad) return { error: `The ${bad === "url" ? "live link" : bad} must start with https://` };
+
+  // "316 | conversations started" → ["316", "conversations started"]
+  const stats = lines(fd, "stats")
+    .map((l) => { const [v, ...rest] = l.split("|"); return [v.trim(), rest.join("|").trim()]; })
+    .filter(([v, l]) => v && l);
+  const p = {
+    slug: slugify(str(fd, "slug") || `${str(fd, "client")} ${title}`),
+    type: TYPES.includes(str(fd, "type")) ? str(fd, "type") : "content",
+    client: str(fd, "client"), summary: str(fd, "summary"), body: str(fd, "body"), period: str(fd, "period"),
+    features: JSON.stringify(lines(fd, "features")), stats: JSON.stringify(stats),
+    cover: links(fd, "cover")[0] ?? "", images: JSON.stringify(links(fd, "images")), video: links(fd, "video")[0] ?? "", url: link(str(fd, "url")),
+    featured: fd.get("featured") === "on", visible: fd.get("visible") === "on",
+  };
+
+  return save(
+    () =>
+      id
+        ? sql`update projects set slug = ${p.slug}, type = ${p.type}, client = ${p.client}, title = ${title}, summary = ${p.summary}, body = ${p.body},
+              features = ${p.features}, stats = ${p.stats}, period = ${p.period}, cover = ${p.cover}, images = ${p.images}, video = ${p.video},
+              url = ${p.url}, featured = ${p.featured}, visible = ${p.visible} where id = ${id}`
+        : sql`insert into projects (slug, type, client, title, summary, body, features, stats, period, cover, images, video, url, featured, visible, sort)
+              values (${p.slug}, ${p.type}, ${p.client}, ${title}, ${p.summary}, ${p.body}, ${p.features}, ${p.stats}, ${p.period}, ${p.cover},
+                      ${p.images}, ${p.video}, ${p.url}, ${p.featured}, ${p.visible}, (select coalesce(max(sort), -1) + 1 from projects))`,
+    `${ADMIN}/works/`
+  );
+}
+
+/* ---------- invoices ---------- */
+
+type InvoiceInput = {
+  no?: unknown; client?: unknown; phone?: unknown; date?: unknown; note?: unknown; discount?: unknown; paid?: unknown;
+  items?: { title?: unknown; price?: unknown; sale?: unknown }[];
+};
+const text = (v: unknown, max = 300) => String(v ?? "").trim().slice(0, max);
+
+// Called straight from the invoice editor. New invoices redirect to their own page; edits return { ok }.
+export async function saveInvoice(id: number | null, d: InvoiceInput): Promise<FormState> {
+  await requireAdmin();
+  const items: InvoiceItem[] = (Array.isArray(d.items) ? d.items : [])
+    .map((i) => ({ title: text(i.title), price: int(i.price), sale: int(i.sale) }))
+    .filter((i) => i.title || i.price !== null || i.sale !== null);
+  const v = {
+    no: text(d.no, 40), client: text(d.client, 120), phone: text(d.phone, 120), note: text(d.note, 1000),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(d.date)) ? String(d.date) : new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }),
+    discount: int(d.discount) ?? 0, paid: int(d.paid) ?? 0, items: JSON.stringify(items),
+  };
+  if (!v.client && !items.length) return { error: "Add the client's name or at least one item first." };
+
+  if (id) {
+    const rows = await sql`update invoices set no = ${v.no}, client = ${v.client}, phone = ${v.phone}, date = ${v.date}, items = ${v.items},
+                           discount = ${v.discount}, paid = ${v.paid}, note = ${v.note}, updated_at = now() where id = ${id} returning id`;
+    if (!rows.length) return { error: "This invoice was deleted. Copy what you need and make a new one." };
+    return { ok: "Saved." };
+  }
+  const [row] = await sql`insert into invoices (no, client, phone, date, items, discount, paid, note)
+                          values (${v.no}, ${v.client}, ${v.phone}, ${v.date}, ${v.items}, ${v.discount}, ${v.paid}, ${v.note}) returning id`;
+  redirect(`${ADMIN}/invoices/${row.id}/`);
+}
+
+// List page shortcut: received the full amount.
+export async function markPaid(id: number) {
+  await requireAdmin();
+  const [inv] = await sql`select items, discount, paid from invoices where id = ${id}`;
+  if (!inv) return;
+  await sql`update invoices set paid = ${totals(inv.items, inv.discount, inv.paid).total}, updated_at = now() where id = ${id}`;
+  revalidatePath(`${ADMIN}/invoices/`);
 }
