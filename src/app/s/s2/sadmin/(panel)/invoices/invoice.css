@@ -1,10 +1,16 @@
-/* invoice (private page). Prints in full colour: print-color-adjust keeps the backgrounds. */
+/* invoice editor (admin). Prints in full colour: print-color-adjust keeps the backgrounds. */
 .inv-page { min-height: 100vh; padding: 28px 16px 60px; }
 .inv-bar { width: min(794px, 100%); margin: 0 auto 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.inv-bar small { opacity: 0.65; font-size: 13px; }
+.inv-bar small { opacity: 0.65; font-size: 13px; width: 100%; }
+.inv-bar-r { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.inv-bar .adm-msg { width: 100%; }
 .inv-sheet {
   width: min(794px, 100%); min-height: 1123px; margin: 0 auto; background: #fffdf9; border-radius: 6px;
-  box-shadow: 0 20px 50px -24px rgba(43, 37, 34, 0.35); display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 20px 50px -24px rgba(43, 37, 34, 0.35); display: flex; flex-direction: column; overflow: hidden; position: relative;
+}
+.inv-stamp {
+  position: absolute; top: 200px; right: 44px; z-index: 2; padding: 6px 18px; border: 4px solid var(--sage); border-radius: 10px;
+  color: var(--sage); font: 700 34px/1 var(--f-body), sans-serif; letter-spacing: 0.14em; text-transform: uppercase; rotate: -12deg; opacity: 0.85; pointer-events: none;
 }
 .inv-sheet, .inv-sheet * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .inv-head { background: var(--cream); border-bottom: 6px solid var(--terra); padding: 44px 48px 30px; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
@@ -26,7 +32,14 @@
 .inv-table th:nth-child(3) { text-align: right; }
 .inv-table td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .inv-table td:first-child { color: var(--terra); font-weight: 600; width: 50px; }
-.inv-table td:nth-child(3) { width: 170px; text-align: right; }
+.inv-table td:nth-child(3) { width: 260px; text-align: right; }
+.inv-prices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 4px; }
+.inv-amt { display: block; white-space: nowrap; }
+:is(.inv-amt, .inv-sum) s { margin-right: 6px; font-weight: 400; opacity: 0.55; }
+.inv-saved { color: #4f6f56; font-weight: 600; }
+.inv-note { padding: 18px 48px 0; }
+.inv-note textarea { resize: vertical; }
+.inv-note p { margin: 0; font-style: italic; }
 .inv-table tbody tr:nth-child(even) { background: #faf5ee; }
 .inv-x { border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: var(--terra); padding: 0 4px; }
 .inv-sum { margin: 24px 48px 0 auto; width: min(340px, calc(100% - 96px)); }
@@ -43,7 +56,10 @@
   .inv-head, .inv-to, .inv-foot { padding-inline: 20px; }
   .inv-table { margin-inline: 12px; width: calc(100% - 24px); }
   .inv-table th, .inv-table td { padding-inline: 6px; }
-  .inv-table td:nth-child(3) { width: 110px; }
+  .inv-table td:nth-child(3) { width: 130px; }
+  .inv-prices { grid-template-columns: 1fr; }
+  .inv-note { padding-inline: 20px; }
+  .inv-stamp { top: 150px; right: 16px; font-size: 24px; }
   .inv-sum { margin-right: 12px; width: calc(100% - 24px); }
   .inv-title { text-align: left; }
 }
@@ -52,6 +68,6 @@
   body { background: #fffdf9; }
   body::after, .no-print { display: none !important; }
   .print-only { display: inline; }
-  .inv-page { padding: 0; }
+  .inv-page, .adm-main { width: auto; margin: 0; padding: 0; }
   .inv-sheet { width: 210mm; min-height: 297mm; box-shadow: none; border-radius: 0; }
 }

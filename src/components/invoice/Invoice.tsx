@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState, type InputHTMLAttributes } from "react";
+import { useEffect, useState, useTransition, type InputHTMLAttributes } from "react";
 import Logo from "@/components/ui/Logo";
 import { site } from "@/lib/site";
-import { totals, tk } from "@/lib/money";
+import { invoiceStatus, lineAmount, lineReal, statusLabel, tk, totals } from "@/lib/money";
+import { saveInvoice } from "@/app/s/s2/sadmin/actions";
+import type { FormState, Invoice as Saved } from "@/lib/types";
 
 // Input on screen, plain text in the PDF (inputs clip long text and show placeholders when printed).
 type FProps = Omit<InputHTMLAttributes<HTMLInputElement>, "value"> & { value: string; set: (v: string) => void; shown?: string };
@@ -17,39 +19,66 @@ function F({ value, set, shown = value, className = "", ...p }: FProps) {
   );
 }
 
-type Item = { id: number; title: string; price: string };
-const blank = (): Item => ({ id: Math.random(), title: "", price: "" });
+type Item = { id: number; title: string; price: string; sale: string };
+const blank = (): Item => ({ id: Math.random(), title: "", price: "", sale: "" });
+const s = (v: number | null | undefined) => (v || v === 0 ? String(v) : "");
 const fmtDate = (d: string) => (d ? new Date(`${d}T00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "");
 
-export default function Invoice() {
-  const [client, setClient] = useState("");
-  const [phone, setPhone] = useState("");
-  const [date, setDate] = useState("");
-  const [no, setNo] = useState("");
-  const [items, setItems] = useState([blank()]);
-  const [discount, setDiscount] = useState("");
-  const [advance, setAdvance] = useState("");
+// `saved` is the invoice from the database (id null = new). Everything is kept as strings while editing.
+export default function Invoice({ saved, back }: { saved: Omit<Saved, "id"> & { id: number | null }; back: string }) {
+  const [no, setNo] = useState(saved.no);
+  const [date, setDate] = useState(saved.date);
+  const [client, setClient] = useState(saved.client);
+  const [phone, setPhone] = useState(saved.phone);
+  const [items, setItems] = useState<Item[]>(saved.items.length ? saved.items.map((i) => ({ id: Math.random(), title: i.title, price: s(i.price), sale: s(i.sale) })) : [blank()]);
+  const [discount, setDiscount] = useState(s(saved.discount || null));
+  const [paid, setPaid] = useState(s(saved.paid || null));
+  const [note, setNote] = useState(saved.note);
+  const [dirty, setDirty] = useState(false);
+  const [msg, setMsg] = useState<FormState>(null);
+  const [saving, start] = useTransition();
 
-  // Set after mount: the page is pre-rendered at build time, so "today" must come from the browser.
+  // Any edit marks the invoice unsaved; closing the tab then asks first, so typed work isn't lost.
+  const ch = <T,>(set: (v: T) => void) => (v: T) => (set(v), setDirty(true), setMsg(null));
   useEffect(() => {
-    const d = new Date().toLocaleDateString("en-CA"); // local YYYY-MM-DD (toISOString is UTC: wrong day before 6am in Dhaka)
-    setDate(d);
-    setNo(`PX-${d.replaceAll("-", "")}-01`);
-  }, []);
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener("beforeunload", warn);
+    return () => removeEventListener("beforeunload", warn);
+  }, [dirty]);
 
-  const t = totals(items, discount, advance);
-  const edit = (id: number, k: "title" | "price", v: string) => setItems(items.map((i) => (i.id === id ? { ...i, [k]: v } : i)));
-  const rows = items.filter((i) => i.title || Number(i.price));
+  const t = totals(items, discount, paid);
+  const status = invoiceStatus(t);
+  const edit = (id: number, k: "title" | "price" | "sale", v: string) => ch(setItems)(items.map((i) => (i.id === id ? { ...i, [k]: v } : i)));
+  const rows = items.filter((i) => i.title || Number(i.price) || Number(i.sale));
+
+  const save = (over: { paid?: string } = {}) =>
+    start(async () => {
+      const r = await saveInvoice(saved.id, { no, date, client, phone, note, discount, paid: over.paid ?? paid, items });
+      setMsg(r);
+      if (r?.ok) setDirty(false);
+    });
 
   return (
-    <main className="inv-page">
+    <div className="inv-page">
       <div className="inv-bar no-print">
-        <button className="btn btn-dark btn-sm" onClick={() => setItems([...items, blank()])}>+ Add item</button>
-        <button className="btn btn-terra btn-sm" onClick={() => window.print()}>Download PDF</button>
-        <small>In the print window, choose “Save as PDF”. Nothing on this page is saved.</small>
+        <a className="adm-link" href={back} onClick={(e) => dirty && !confirm("Leave without saving?") && e.preventDefault()}>← All invoices</a>
+        <span className={`adm-pill st-${status}`}>{statusLabel[status]}</span>
+        <span className="inv-bar-r">
+          <button className="btn btn-ghost btn-sm" onClick={() => ch(setItems)([...items, blank()])}>+ Add item</button>
+          {status !== "paid" && t.total > 0 && (
+            <button className="btn btn-ghost btn-sm" disabled={saving} onClick={() => (setPaid(String(t.total)), save({ paid: String(t.total) }))}>Mark as paid</button>
+          )}
+          <button className="btn btn-dark btn-sm" disabled={saving} onClick={() => save()}>{saving ? "Saving…" : dirty || !saved.id ? "Save" : "Saved ✓"}</button>
+          <button className="btn btn-terra btn-sm" onClick={() => window.print()}>Download PDF</button>
+        </span>
+        {msg?.error && <p className="adm-msg err" role="alert">{msg.error}</p>}
+        {msg?.ok && <p className="adm-msg ok" role="status">{msg.ok}</p>}
+        <small>For the PDF, choose “Save as PDF” in the print window. Save first to keep your changes.</small>
       </div>
 
       <article className="inv-sheet">
+        {status === "paid" && <span className="inv-stamp" aria-hidden="true">Paid</span>}
         <header className="inv-head">
           <div>
             <Logo className="logo-lg" />
@@ -57,9 +86,9 @@ export default function Invoice() {
           </div>
           <div className="inv-title">
             <h1>Invoice</h1>
-            <p>No. <F value={no} set={setNo} aria-label="Invoice number" /></p>
+            <p>No. <F value={no} set={ch(setNo)} aria-label="Invoice number" /></p>
             <p>
-              <input type="date" className="inv-in no-print" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date" />
+              <input type="date" className="inv-in no-print" value={date} onChange={(e) => ch(setDate)(e.target.value)} aria-label="Date" />
               <span className="print-only">{fmtDate(date)}</span>
             </p>
           </div>
@@ -67,42 +96,59 @@ export default function Invoice() {
 
         <section className="inv-to">
           <small>Billed to</small>
-          <F value={client} set={setClient} placeholder="Client name" className="inv-client" aria-label="Client name" />
-          <F value={phone} set={setPhone} placeholder="Phone / business (optional)" aria-label="Client phone or business" />
+          <F value={client} set={ch(setClient)} placeholder="Client name" className="inv-client" aria-label="Client name" />
+          <F value={phone} set={ch(setPhone)} placeholder="Phone / business (optional)" aria-label="Client phone or business" />
         </section>
 
         <table className="inv-table">
           <thead>
-            <tr><th>#</th><th>Description</th><th>Amount</th><th className="no-print" /></tr>
+            <tr><th>#</th><th>Description</th><th>Price</th><th className="no-print" /></tr>
           </thead>
           <tbody>
-            {items.map((i, k) => (
-              <tr key={i.id} className={rows.includes(i) ? "" : "no-print"}>
-                <td>{String(rows.indexOf(i) + 1 || k + 1).padStart(2, "0")}</td>
-                <td><F value={i.title} set={(v) => edit(i.id, "title", v)} placeholder="e.g. Design fee" aria-label="Item title" /></td>
-                <td><F type="number" min="0" value={i.price} shown={tk(Number(i.price) || 0)} set={(v) => edit(i.id, "price", v)} placeholder="0" className="num" aria-label="Item price" /></td>
-                <td className="no-print">
-                  {items.length > 1 && (
-                    <button className="inv-x" onClick={() => setItems(items.filter((x) => x.id !== i.id))} aria-label="Remove item">×</button>
-                  )}
-                </td>
-              </tr>
-            ))}
+            {items.map((i, k) => {
+              const real = lineReal(i);
+              const amt = lineAmount(i);
+              return (
+                <tr key={i.id} className={rows.includes(i) ? "" : "no-print"}>
+                  <td>{String(rows.indexOf(i) + 1 || k + 1).padStart(2, "0")}</td>
+                  <td><F value={i.title} set={(v) => edit(i.id, "title", v)} placeholder="e.g. Design fee" aria-label="Item title" /></td>
+                  <td>
+                    <span className="inv-prices no-print">
+                      <input className="inv-in num" type="number" min="0" step="1" value={i.price} onChange={(e) => edit(i.id, "price", e.target.value)} placeholder="Real price" aria-label="Real price" />
+                      <input className="inv-in num" type="number" min="0" step="1" value={i.sale} onChange={(e) => edit(i.id, "sale", e.target.value)} placeholder="Discount price" aria-label="Discount price (optional)" />
+                    </span>
+                    {/* real price crossed out, then the discount price */}
+                    <span className="inv-amt">{real > amt && <s>{tk(real)}</s>} <b>{tk(amt)}</b></span>
+                  </td>
+                  <td className="no-print">
+                    {items.length > 1 && (
+                      <button className="inv-x" onClick={() => ch(setItems)(items.filter((x) => x.id !== i.id))} aria-label="Remove item">×</button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
 
         <section className="inv-sum">
-          <p><span>Subtotal</span><b>{tk(t.subtotal)}</b></p>
+          <p><span>Subtotal</span><b>{t.real > t.subtotal && <s>{tk(t.real)}</s>} {tk(t.subtotal)}</b></p>
           <p className={Number(discount) ? "" : "no-print"}>
-            <span>Discount</span>
-            <b>− <F type="number" min="0" value={discount} shown={tk(Number(discount) || 0)} set={setDiscount} placeholder="0" className="num" aria-label="Discount" /></b>
+            <span>Extra discount</span>
+            <b>− <F type="number" min="0" step="1" value={discount} shown={tk(Number(discount) || 0)} set={ch(setDiscount)} placeholder="0" className="num" aria-label="Extra discount" /></b>
           </p>
           <p className="inv-total"><span>Total</span><b>{tk(t.total)}</b></p>
-          <p className={Number(advance) ? "" : "no-print"}>
-            <span>Advance paid</span>
-            <b>− <F type="number" min="0" value={advance} shown={tk(t.paid)} set={setAdvance} placeholder="0 (optional)" className="num" aria-label="Advance paid" /></b>
+          {t.saved > 0 && <p className="inv-saved"><span>You save</span><b>{tk(t.saved)}</b></p>}
+          <p className={Number(paid) ? "" : "no-print"}>
+            <span>Paid</span>
+            <b>− <F type="number" min="0" step="1" value={paid} shown={tk(t.paid)} set={ch(setPaid)} placeholder="0" className="num" aria-label="Amount paid" /></b>
           </p>
-          {Number(advance) > 0 && <p className="inv-due"><span>Total due</span><b>{tk(t.due)}</b></p>}
+          {t.paid > 0 && <p className="inv-due"><span>{t.due ? "Total due" : "Fully paid"}</span><b>{tk(t.due)}</b></p>}
+        </section>
+
+        <section className={`inv-note ${note ? "" : "no-print"}`}>
+          <textarea className="inv-in no-print" rows={2} value={note} onChange={(e) => ch(setNote)(e.target.value)} placeholder="Note on the invoice (optional): delivery date, what's next…" aria-label="Note" />
+          <p className="print-only">{note}</p>
         </section>
 
         <footer className="inv-foot">
@@ -111,6 +157,6 @@ export default function Invoice() {
           <p className="inv-thanks">Thank you for working with {site.name}!</p>
         </footer>
       </article>
-    </main>
+    </div>
   );
 }
