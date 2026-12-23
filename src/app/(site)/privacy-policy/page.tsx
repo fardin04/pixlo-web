@@ -1,5 +1,3 @@
-import Nav from "@/components/site/Nav";
-import Footer from "@/components/site/Footer";
 import { site } from "@/lib/site";
 
 export const metadata = {
@@ -13,9 +11,7 @@ const updated = "7 December 2026";
 
 export default function PrivacyPolicy() {
   return (
-    <>
-      <Nav />
-      <main className="page">
+    <main className="page">
         <article className="wrap legal">
           <p className="eyebrow"><span className="dot" /> Legal</p>
           <h1 className="h2">Privacy <em>Policy</em></h1>
@@ -60,8 +56,6 @@ export default function PrivacyPolicy() {
             <a href={site.facebook} target="_blank" rel="noopener">Facebook {site.facebookHandle}</a>.
           </p>
         </article>
-      </main>
-      <Footer />
-    </>
+    </main>
   );
 }
