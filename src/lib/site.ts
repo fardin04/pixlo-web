@@ -36,17 +36,6 @@ export const steps = [
   { t: "Preview & delivery", d: "Review the preview, ask for changes, then get final files." },
 ];
 
-// Pixlo launch-campaign posters as concept work for now.
-// TODO(remaining.md): add real client projects (thumbnail in public/projects/, url = live link).
-export const projects = [
-  { title: "Online business setup", category: "Concept · Campaign", thumb: "/poster-01-online-setup.webp", url: "" },
-  { title: "Social content design", category: "Concept · Post design", thumb: "/poster-02-content-design.webp", url: "" },
-  { title: "Reels & video editing", category: "Concept · Reels", thumb: "/poster-03-reels-editing.webp", url: "" },
-  { title: "Website development", category: "Concept · Website", thumb: "/poster-04-website-development.webp", url: "" },
-  { title: "Monthly content", category: "Concept · Content", thumb: "/poster-05-monthly-content.webp", url: "" },
-  { title: "Meta Ads", category: "Concept · Ads", thumb: "/poster-06-meta-ads.webp", url: "" },
-];
-
 // Logos live in public/clients/ (square, ~320px). `url` = their page, optional.
 export const clients = [
   { name: "Ayse Jewelleries", logo: "/clients/ayse-jewelleries.webp", url: "" },
