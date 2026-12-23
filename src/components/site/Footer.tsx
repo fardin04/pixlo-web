@@ -1,5 +1,6 @@
 import Logo from "@/components/ui/Logo";
 import MessengerLink from "./MessengerLink";
+import { pages } from "./Nav";
 import { site, waLink } from "@/lib/site";
 import { getServices } from "@/lib/db";
 
@@ -66,16 +67,13 @@ export default async function Footer() {
         <div>
           <p className="footer-h">Explore</p>
           <ul className="footer-nav">
-            <li><a href="/#about">About</a></li>
-            <li><a href="/#services">Services</a></li>
-            <li><a href="/#work">Work</a></li>
-            <li><a href="/#contact">Contact</a></li>
+            {pages.map(([href, t]) => <li key={href}><a href={href}>{t}</a></li>)}
           </ul>
         </div>
         <div>
           <p className="footer-h">Services</p>
           <ul className="footer-nav">
-            {services.map((s) => <li key={s.id}><a href="/#services">{s.title}</a></li>)}
+            {services.map((s) => <li key={s.id}><a href={`/services/${s.slug}/`}>{s.title}</a></li>)}
           </ul>
         </div>
         <div className="footer-side">
@@ -97,7 +95,7 @@ export default async function Footer() {
         <span>© {new Date().getFullYear()} Pixlo. All rights reserved.</span>
         <span>Made with care in Bangladesh</span>
         <a href="/privacy-policy/">Privacy Policy</a>
-        <a href="/#top">Back to top ↑</a>
+        <a href="#">Back to top ↑</a>
       </div>
 
       {/* sticky quick-message button, visible on every scroll position */}
