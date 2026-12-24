@@ -6,17 +6,18 @@ const n = (v: Price) => Math.max(0, Number(v) || 0);
 
 const hasPrice = (p: Price): p is number | string => p !== null && p !== undefined && p !== "" && Number.isFinite(Number(p));
 
-// Invoice line: `price` is the real price, `sale` the discounted one (empty = no discount).
-type Line = { price: Price; sale?: Price };
+// Invoice line: `price` is the real price, `sale` the discounted one (empty = no discount). `paid` = this line is settled.
+type Line = { price: Price; sale?: Price; paid?: boolean };
 export const lineAmount = (i: Line) => (hasPrice(i.sale) ? n(i.sale) : n(i.price));
 export const lineReal = (i: Line) => Math.max(n(i.price), lineAmount(i));
 
-// Invoice totals. `real` = before any discount. Extra discount can't push the total below 0; paid can't exceed the total.
+// Invoice totals. `real` = before any discount. Extra discount can't push the total below 0.
+// Paid = lines marked paid + `paid` (advance / part payment), capped at the total.
 export function totals(items: Line[], discount: Price, paid: Price) {
   const real = items.reduce((s, i) => s + lineReal(i), 0);
   const subtotal = items.reduce((s, i) => s + lineAmount(i), 0);
   const total = Math.max(0, subtotal - n(discount));
-  const p = Math.min(n(paid), total);
+  const p = Math.min(n(paid) + items.reduce((s, i) => s + (i.paid ? lineAmount(i) : 0), 0), total);
   return { real, subtotal, saved: real - total, total, paid: p, due: total - p };
 }
 

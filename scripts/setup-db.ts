@@ -63,7 +63,7 @@ await sql`create table if not exists invoices (
   client text not null default '',
   phone text not null default '',
   date date not null default current_date,
-  items jsonb not null default '[]',      -- [{ title, price, sale }]: price = real price, sale = discount price or null
+  items jsonb not null default '[]',      -- [{ title, price, sale, paid, hide }]: price = real price, sale = discount price or null, hide = not in the PDF
   discount int not null default 0,        -- extra discount on the whole invoice
   paid int not null default 0,            -- received so far; status (paid / partly / unpaid) follows from it
   note text not null default '',

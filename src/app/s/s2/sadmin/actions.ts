@@ -7,7 +7,6 @@ import { sql } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { COOKIE, MAX_AGE, createToken } from "@/lib/session";
 import { ADMIN } from "@/lib/routes";
-import { totals } from "@/lib/money";
 import type { FormState, InvoiceItem, ServiceItem } from "@/lib/types";
 
 /* ---------- login ---------- */
@@ -228,7 +227,7 @@ export async function saveProject(_: FormState, fd: FormData): Promise<FormState
 
 type InvoiceInput = {
   no?: unknown; client?: unknown; phone?: unknown; date?: unknown; note?: unknown; discount?: unknown; paid?: unknown;
-  items?: { title?: unknown; price?: unknown; sale?: unknown }[];
+  items?: { title?: unknown; price?: unknown; sale?: unknown; paid?: unknown; hide?: unknown }[];
 };
 const text = (v: unknown, max = 300) => String(v ?? "").trim().slice(0, max);
 
@@ -236,7 +235,7 @@ const text = (v: unknown, max = 300) => String(v ?? "").trim().slice(0, max);
 export async function saveInvoice(id: number | null, d: InvoiceInput): Promise<FormState> {
   await requireAdmin();
   const items: InvoiceItem[] = (Array.isArray(d.items) ? d.items : [])
-    .map((i) => ({ title: text(i.title), price: int(i.price), sale: int(i.sale) }))
+    .map((i) => ({ title: text(i.title), price: int(i.price), sale: int(i.sale), paid: i.paid === true, hide: i.hide === true }))
     .filter((i) => i.title || i.price !== null || i.sale !== null);
   const v = {
     no: text(d.no, 40), client: text(d.client, 120), phone: text(d.phone, 120), note: text(d.note, 1000),
@@ -256,11 +255,12 @@ export async function saveInvoice(id: number | null, d: InvoiceInput): Promise<F
   redirect(`${ADMIN}/invoices/${row.id}/`);
 }
 
-// List page shortcut: received the full amount.
+// List page shortcut: received the full amount, so every line is paid.
 export async function markPaid(id: number) {
   await requireAdmin();
-  const [inv] = await sql`select items, discount, paid from invoices where id = ${id}`;
+  const [inv] = await sql`select items from invoices where id = ${id}`;
   if (!inv) return;
-  await sql`update invoices set paid = ${totals(inv.items, inv.discount, inv.paid).total}, updated_at = now() where id = ${id}`;
+  const items = (inv.items as InvoiceItem[]).map((i) => ({ ...i, paid: true }));
+  await sql`update invoices set items = ${JSON.stringify(items)}, updated_at = now() where id = ${id}`;
   revalidatePath(`${ADMIN}/invoices/`);
 }

@@ -42,4 +42,11 @@ test("paid / partly paid / unpaid", () => {
   assert.equal(invoiceStatus(totals([], 0, 0)), "unpaid"); // empty invoice is not "paid"
 });
 
+test("lines marked paid count as paid, plus any part payment", () => {
+  const items = [{ price: 1000, sale: 800, paid: true }, { price: 500 }];
+  assert.deepEqual(totals(items, 0, 0), { real: 1500, subtotal: 1300, saved: 200, total: 1300, paid: 800, due: 500 });
+  assert.deepEqual(totals(items, 0, 200), { real: 1500, subtotal: 1300, saved: 200, total: 1300, paid: 1000, due: 300 });
+  assert.equal(invoiceStatus(totals(items.map((i) => ({ ...i, paid: true })), 300, 0)), "paid"); // capped at the total after discount
+});
+
 test("lakh grouping", () => assert.equal(tk(150000), "৳1,50,000"));

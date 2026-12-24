@@ -19,8 +19,8 @@ function F({ value, set, shown = value, className = "", ...p }: FProps) {
   );
 }
 
-type Item = { id: number; title: string; price: string; sale: string };
-const blank = (): Item => ({ id: Math.random(), title: "", price: "", sale: "" });
+type Item = { id: number; title: string; price: string; sale: string; paid: boolean; hide: boolean };
+const blank = (): Item => ({ id: Math.random(), title: "", price: "", sale: "", paid: false, hide: false });
 const s = (v: number | null | undefined) => (v || v === 0 ? String(v) : "");
 const fmtDate = (d: string) => (d ? new Date(`${d}T00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "");
 
@@ -30,7 +30,7 @@ export default function Invoice({ saved, back }: { saved: Omit<Saved, "id"> & { 
   const [date, setDate] = useState(saved.date);
   const [client, setClient] = useState(saved.client);
   const [phone, setPhone] = useState(saved.phone);
-  const [items, setItems] = useState<Item[]>(saved.items.length ? saved.items.map((i) => ({ id: Math.random(), title: i.title, price: s(i.price), sale: s(i.sale) })) : [blank()]);
+  const [items, setItems] = useState<Item[]>(saved.items.length ? saved.items.map((i) => ({ id: Math.random(), title: i.title, price: s(i.price), sale: s(i.sale), paid: !!i.paid, hide: !!i.hide })) : [blank()]);
   const [discount, setDiscount] = useState(s(saved.discount || null));
   const [paid, setPaid] = useState(s(saved.paid || null));
   const [note, setNote] = useState(saved.note);
@@ -47,14 +47,16 @@ export default function Invoice({ saved, back }: { saved: Omit<Saved, "id"> & { 
     return () => removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  const t = totals(items, discount, paid);
-  const status = invoiceStatus(t);
-  const edit = (id: number, k: "title" | "price" | "sale", v: string) => ch(setItems)(items.map((i) => (i.id === id ? { ...i, [k]: v } : i)));
-  const rows = items.filter((i) => i.title || Number(i.price) || Number(i.sale));
+  // The whole invoice decides the status; the sheet (= the PDF) counts only the lines ticked for the PDF.
+  const all = totals(items, discount, paid);
+  const status = invoiceStatus(all);
+  const t = totals(items.filter((i) => !i.hide), discount, paid);
+  const edit = (id: number, p: Partial<Item>) => ch(setItems)(items.map((i) => (i.id === id ? { ...i, ...p } : i)));
+  const rows = items.filter((i) => !i.hide && (i.title || Number(i.price) || Number(i.sale)));
 
-  const save = (over: { paid?: string } = {}) =>
+  const save = (over: { items?: Item[] } = {}) =>
     start(async () => {
-      const r = await saveInvoice(saved.id, { no, date, client, phone, note, discount, paid: over.paid ?? paid, items });
+      const r = await saveInvoice(saved.id, { no, date, client, phone, note, discount, paid, items: over.items ?? items });
       setMsg(r);
       if (r?.ok) setDirty(false);
     });
@@ -66,19 +68,19 @@ export default function Invoice({ saved, back }: { saved: Omit<Saved, "id"> & { 
         <span className={`adm-pill st-${status}`}>{statusLabel[status]}</span>
         <span className="inv-bar-r">
           <button className="btn btn-ghost btn-sm" onClick={() => ch(setItems)([...items, blank()])}>+ Add item</button>
-          {status !== "paid" && t.total > 0 && (
-            <button className="btn btn-ghost btn-sm" disabled={saving} onClick={() => (setPaid(String(t.total)), save({ paid: String(t.total) }))}>Mark as paid</button>
+          {status !== "paid" && all.total > 0 && (
+            <button className="btn btn-ghost btn-sm" disabled={saving} onClick={() => { const v = items.map((i) => ({ ...i, paid: true })); setItems(v); save({ items: v }); }}>Mark all paid</button>
           )}
           <button className="btn btn-dark btn-sm" disabled={saving} onClick={() => save()}>{saving ? "Saving…" : dirty || !saved.id ? "Save" : "Saved ✓"}</button>
           <button className="btn btn-terra btn-sm" onClick={() => window.print()}>Download PDF</button>
         </span>
         {msg?.error && <p className="adm-msg err" role="alert">{msg.error}</p>}
         {msg?.ok && <p className="adm-msg ok" role="status">{msg.ok}</p>}
-        <small>For the PDF, choose “Save as PDF” in the print window. Save first to keep your changes.</small>
+        <small>Tick the lines to put in the PDF, then choose “Save as PDF” in the print window. Save first to keep your changes.</small>
       </div>
 
       <article className="inv-sheet">
-        {status === "paid" && <span className="inv-stamp" aria-hidden="true">Paid</span>}
+        {invoiceStatus(t) === "paid" && <span className="inv-stamp" aria-hidden="true">Paid</span>}
         <header className="inv-head">
           <div>
             <Logo className="logo-lg" />
@@ -105,22 +107,28 @@ export default function Invoice({ saved, back }: { saved: Omit<Saved, "id"> & { 
             <tr><th>#</th><th>Description</th><th>Price</th><th className="no-print" /></tr>
           </thead>
           <tbody>
-            {items.map((i, k) => {
+            {items.map((i) => {
               const real = lineReal(i);
               const amt = lineAmount(i);
+              const no = rows.indexOf(i) + 1;
               return (
-                <tr key={i.id} className={rows.includes(i) ? "" : "no-print"}>
-                  <td>{String(rows.indexOf(i) + 1 || k + 1).padStart(2, "0")}</td>
-                  <td><F value={i.title} set={(v) => edit(i.id, "title", v)} placeholder="e.g. Design fee" aria-label="Item title" /></td>
+                <tr key={i.id} className={`${no ? "" : "no-print"} ${i.hide ? "inv-off" : ""}`}>
+                  <td>
+                    <input type="checkbox" className="no-print" checked={!i.hide} onChange={(e) => edit(i.id, { hide: !e.target.checked })} aria-label="Show this line in the PDF" />{" "}
+                    {no ? String(no).padStart(2, "0") : "–"}
+                  </td>
+                  <td><F value={i.title} set={(v) => edit(i.id, { title: v })} placeholder="e.g. Design fee" aria-label="Item title" /></td>
                   <td>
                     <span className="inv-prices no-print">
-                      <input className="inv-in num" type="number" min="0" step="1" value={i.price} onChange={(e) => edit(i.id, "price", e.target.value)} placeholder="Real price" aria-label="Real price" />
-                      <input className="inv-in num" type="number" min="0" step="1" value={i.sale} onChange={(e) => edit(i.id, "sale", e.target.value)} placeholder="Discount price" aria-label="Discount price (optional)" />
+                      <input className="inv-in num" type="number" min="0" step="1" value={i.price} onChange={(e) => edit(i.id, { price: e.target.value })} placeholder="Real price" aria-label="Real price" />
+                      <input className="inv-in num" type="number" min="0" step="1" value={i.sale} onChange={(e) => edit(i.id, { sale: e.target.value })} placeholder="Discount price" aria-label="Discount price (optional)" />
                     </span>
                     {/* real price crossed out, then the discount price */}
                     <span className="inv-amt">{real > amt && <s>{tk(real)}</s>} <b>{tk(amt)}</b></span>
+                    {i.paid && <small className="print-only inv-line-paid">Paid</small>}
                   </td>
-                  <td className="no-print">
+                  <td className="no-print inv-acts">
+                    <button className={`adm-pill ${i.paid ? "on" : ""}`} aria-pressed={i.paid} onClick={() => edit(i.id, { paid: !i.paid })}>{i.paid ? "Paid" : "Unpaid"}</button>
                     {items.length > 1 && (
                       <button className="inv-x" onClick={() => ch(setItems)(items.filter((x) => x.id !== i.id))} aria-label="Remove item">×</button>
                     )}
@@ -139,10 +147,11 @@ export default function Invoice({ saved, back }: { saved: Omit<Saved, "id"> & { 
           </p>
           <p className="inv-total"><span>Total</span><b>{tk(t.total)}</b></p>
           {t.saved > 0 && <p className="inv-saved"><span>You save</span><b>{tk(t.saved)}</b></p>}
-          <p className={Number(paid) ? "" : "no-print"}>
-            <span>Paid</span>
-            <b>− <F type="number" min="0" step="1" value={paid} shown={tk(t.paid)} set={ch(setPaid)} placeholder="0" className="num" aria-label="Amount paid" /></b>
+          <p className="no-print">
+            <span>Advance / part payment</span>
+            <b>− <input className="inv-in num" type="number" min="0" step="1" value={paid} onChange={(e) => ch(setPaid)(e.target.value)} placeholder="0" aria-label="Advance or part payment" /></b>
           </p>
+          {t.paid > 0 && <p><span>Paid</span><b>− {tk(t.paid)}</b></p>}
           {t.paid > 0 && <p className="inv-due"><span>{t.due ? "Total due" : "Fully paid"}</span><b>{tk(t.due)}</b></p>}
         </section>
 

@@ -79,7 +79,7 @@ export type Project = {
   visible: boolean;
 };
 
-export type InvoiceItem = { title: string; price: number | null; sale: number | null };
+export type InvoiceItem = { title: string; price: number | null; sale: number | null; paid?: boolean; hide?: boolean }; // hide = left out of the PDF
 
 export type Invoice = {
   id: number;

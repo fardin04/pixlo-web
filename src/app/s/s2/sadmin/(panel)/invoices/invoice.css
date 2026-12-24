@@ -41,6 +41,9 @@
 .inv-note textarea { resize: vertical; }
 .inv-note p { margin: 0; font-style: italic; }
 .inv-table tbody tr:nth-child(even) { background: #faf5ee; }
+.inv-off { opacity: 0.4; }
+.inv-acts { white-space: nowrap; }
+.inv-line-paid { color: #4f6f56; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
 .inv-x { border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: var(--terra); padding: 0 4px; }
 .inv-sum { margin: 24px 48px 0 auto; width: min(340px, calc(100% - 96px)); }
 .inv-sum p { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0; padding: 9px 14px; }
