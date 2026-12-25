@@ -29,13 +29,11 @@
 .num { text-align: right; }
 .inv-table { margin: 20px 48px 0; width: calc(100% - 96px); border-collapse: collapse; }
 .inv-table th { background: var(--char); color: var(--cream); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; text-align: left; padding: 12px 14px; }
-.inv-table th:nth-child(3) { text-align: right; }
+.inv-table th:is(:nth-child(3), :nth-child(4)) { text-align: right; }
 .inv-table td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .inv-table td:first-child { color: var(--terra); font-weight: 600; width: 50px; }
-.inv-table td:nth-child(3) { width: 260px; text-align: right; }
-.inv-prices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 4px; }
-.inv-amt { display: block; white-space: nowrap; }
-:is(.inv-amt, .inv-sum) s { margin-right: 6px; font-weight: 400; opacity: 0.55; }
+.inv-table td:is(:nth-child(3), :nth-child(4)) { width: 150px; text-align: right; }
+.inv-table td:nth-child(4) { font-weight: 600; }
 .inv-saved { color: #4f6f56; font-weight: 600; }
 .inv-note { padding: 18px 48px 0; }
 .inv-note textarea { resize: vertical; }
@@ -57,10 +55,10 @@
 .print-only { display: none; }
 @media (max-width: 600px) {
   .inv-head, .inv-to, .inv-foot { padding-inline: 20px; }
-  .inv-table { margin-inline: 12px; width: calc(100% - 24px); }
+  .inv-table { margin-inline: 12px; width: calc(100% - 24px); display: block; overflow-x: auto; }
   .inv-table th, .inv-table td { padding-inline: 6px; }
-  .inv-table td:nth-child(3) { width: 130px; }
-  .inv-prices { grid-template-columns: 1fr; }
+  .inv-table td:nth-child(2) { min-width: 140px; }
+  .inv-table td:is(:nth-child(3), :nth-child(4)) { min-width: 90px; }
   .inv-note { padding-inline: 20px; }
   .inv-stamp { top: 150px; right: 16px; font-size: 24px; }
   .inv-sum { margin-right: 12px; width: calc(100% - 24px); }
@@ -71,6 +69,7 @@
   body { background: #fffdf9; }
   body::after, .no-print { display: none !important; }
   .print-only { display: inline; }
+  .inv-line-paid { display: block; }
   .inv-page, .adm-main { width: auto; margin: 0; padding: 0; }
   .inv-sheet { width: 210mm; min-height: 297mm; box-shadow: none; border-radius: 0; }
 }

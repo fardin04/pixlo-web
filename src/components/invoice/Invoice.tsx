@@ -34,6 +34,7 @@ export default function Invoice({ saved, back }: { saved: Omit<Saved, "id"> & { 
   const [discount, setDiscount] = useState(s(saved.discount || null));
   const [paid, setPaid] = useState(s(saved.paid || null));
   const [note, setNote] = useState(saved.note);
+  const [showSaved, setShowSaved] = useState(false); // print option only, not stored with the invoice
   const [dirty, setDirty] = useState(false);
   const [msg, setMsg] = useState<FormState>(null);
   const [saving, start] = useTransition();
@@ -104,7 +105,7 @@ export default function Invoice({ saved, back }: { saved: Omit<Saved, "id"> & { 
 
         <table className="inv-table">
           <thead>
-            <tr><th>#</th><th>Description</th><th>Price</th><th className="no-print" /></tr>
+            <tr><th>#</th><th>Description</th><th>Real price</th><th>Discount price</th><th className="no-print" /></tr>
           </thead>
           <tbody>
             {items.map((i) => {
@@ -118,13 +119,9 @@ export default function Invoice({ saved, back }: { saved: Omit<Saved, "id"> & { 
                     {no ? String(no).padStart(2, "0") : "–"}
                   </td>
                   <td><F value={i.title} set={(v) => edit(i.id, { title: v })} placeholder="e.g. Design fee" aria-label="Item title" /></td>
+                  <td><F type="number" min="0" step="1" value={i.price} shown={tk(real)} set={(v) => edit(i.id, { price: v })} placeholder="0" className="num" aria-label="Real price" /></td>
                   <td>
-                    <span className="inv-prices no-print">
-                      <input className="inv-in num" type="number" min="0" step="1" value={i.price} onChange={(e) => edit(i.id, { price: e.target.value })} placeholder="Real price" aria-label="Real price" />
-                      <input className="inv-in num" type="number" min="0" step="1" value={i.sale} onChange={(e) => edit(i.id, { sale: e.target.value })} placeholder="Discount price" aria-label="Discount price (optional)" />
-                    </span>
-                    {/* real price crossed out, then the discount price */}
-                    <span className="inv-amt">{real > amt && <s>{tk(real)}</s>} <b>{tk(amt)}</b></span>
+                    <F type="number" min="0" step="1" value={i.sale} shown={real > amt ? tk(amt) : "–"} set={(v) => edit(i.id, { sale: v })} placeholder="–" className="num" aria-label="Discount price (optional)" />
                     {i.paid && <small className="print-only inv-line-paid">Paid</small>}
                   </td>
                   <td className="no-print inv-acts">
@@ -140,13 +137,20 @@ export default function Invoice({ saved, back }: { saved: Omit<Saved, "id"> & { 
         </table>
 
         <section className="inv-sum">
-          <p><span>Subtotal</span><b>{t.real > t.subtotal && <s>{tk(t.real)}</s>} {tk(t.subtotal)}</b></p>
+          {t.real > t.subtotal && <p><span>Real price</span><b>{tk(t.real)}</b></p>}
+          {t.real > t.subtotal && <p><span>Discount</span><b>− {tk(t.real - t.subtotal)}</b></p>}
+          <p><span>Subtotal</span><b>{tk(t.subtotal)}</b></p>
           <p className={Number(discount) ? "" : "no-print"}>
             <span>Extra discount</span>
             <b>− <F type="number" min="0" step="1" value={discount} shown={tk(Number(discount) || 0)} set={ch(setDiscount)} placeholder="0" className="num" aria-label="Extra discount" /></b>
           </p>
           <p className="inv-total"><span>Total</span><b>{tk(t.total)}</b></p>
-          {t.saved > 0 && <p className="inv-saved"><span>You save</span><b>{tk(t.saved)}</b></p>}
+          {t.saved > 0 && (
+            <p className={`inv-saved ${showSaved ? "" : "no-print"}`}>
+              <label><input type="checkbox" className="no-print" checked={showSaved} onChange={(e) => setShowSaved(e.target.checked)} aria-label="Show “You save” in the PDF" /> You save</label>
+              <b>{tk(t.saved)}</b>
+            </p>
+          )}
           <p className="no-print">
             <span>Advance / part payment</span>
             <b>− <input className="inv-in num" type="number" min="0" step="1" value={paid} onChange={(e) => ch(setPaid)(e.target.value)} placeholder="0" aria-label="Advance or part payment" /></b>

@@ -22,10 +22,10 @@ test("example from the brief", () => {
   assert.deepEqual(totals(items, 2000, 5000), { real: 20000, subtotal: 20000, saved: 2000, total: 18000, paid: 5000, due: 13000 });
 });
 
-test("real price crossed out, discount price charged", () => {
+test("real price shown, discount price charged", () => {
   const items = [{ price: 1000, sale: 800 }, { price: 500, sale: "" }, { price: "", sale: 300 }];
   assert.deepEqual(totals(items, 100, 0), { real: 1800, subtotal: 1600, saved: 300, total: 1500, paid: 0, due: 1500 });
-  // a "discount" above the real price is just the price: nothing crossed out, nothing saved
+  // a "discount" above the real price is just the price: no discount, nothing saved
   assert.deepEqual(totals([{ price: 500, sale: 700 }], 0, 0), { real: 700, subtotal: 700, saved: 0, total: 700, paid: 0, due: 700 });
 });
 

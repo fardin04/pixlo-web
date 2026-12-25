@@ -3,7 +3,7 @@
 Works (portfolio), invoices, services, packages and the rate card are edited in the **admin** (URL in `src/lib/routes.ts`). Other text, links and lists still live in **`src/lib/site.ts`**.
 
 - **Works:** Admin → Works. Each work gets its own page (`/work/<kind>/<name>/`) and shows on `/work/`, its kind's page and the matching service page. Upload pictures and reels with the Upload buttons (they go to Cloudinary).
-- **Invoices:** Admin → Invoices. Saved online: open any invoice to edit it, see Paid / Partly paid / Unpaid, and print it as PDF. Each line takes a real price and an optional discount price; the PDF shows the real price crossed out. The old private invoice URL is gone.
+- **Invoices:** Admin → Invoices. Saved online: open any invoice to edit it, see Paid / Partly paid / Unpaid, and print it as PDF. Each line takes a real price and an optional discount price; the PDF shows them in two columns. Tick “You save” to print that line. The old private invoice URL is gone.
 
 ## Before deploy
 
